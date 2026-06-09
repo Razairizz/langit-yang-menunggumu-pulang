@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>langit menunggumu pulang</title>
+    <style>
+        /* --- CSS UTAMA --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', monospace; background: #000510; color: #fff; overflow: hidden; height: 100vh; width: 100vw; }
+        .scene { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 1s ease; }
+        .hidden { display: none !important; }
+        
+        /* BAB 0: KAPSUL */
+        #capsule { background: #000; }
+        .star-single { width: 4px; height: 4px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px #fff; animation: pulse 2s infinite; margin-bottom: 30px; }
+        @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.5); } }
+        .capsule-text { font-size: 14px; opacity: 0; animation: fadeIn 2s forwards; text-align: center; margin: 5px 0; color: #e0e0ff; }
+        .capsule-text:nth-child(2) { animation-delay: 1s; }
+        .capsule-text:nth-child(3) { animation-delay: 2.5s; }
+        .capsule-text:nth-child(4) { animation-delay: 4s; }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* BAB 1: INTRO */
+        #intro { background: linear-gradient(to bottom, #000510, #0a0a2e); padding: 20px; }
+        .typewriter { font-size: 16px; line-height: 1.8; max-width: 600px; text-align: center; color: #c0c0ff; white-space: pre-wrap; }
+        #start-btn { margin-top: 30px; padding: 12px 30px; background: transparent; border: 2px solid #ffd700; color: #ffd700; font-size: 16px; cursor: pointer; border-radius: 25px; transition: all 0.3s; font-family: inherit; }
+        #start-btn:hover { background: #ffd700; color: #000510; transform: scale(1.05); }
+
+        /* BAB 2: WARP */
+        #warp { background: #000; }
+        #warp-canvas { position: absolute; top: 0; left: 0; }
+        .warp-text { position: relative; z-index: 10; color: #fff; font-size: 18px; letter-spacing: 2px; }
+
+        /* BAB 3: OBSERVATORIUM */
+        #observatory { background: radial-gradient(ellipse at center, #0a0a2e 0%, #000510 100%); position: relative; }
+        #star-canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        #progress { position: fixed; top: 20px; right: 20px; background: rgba(0, 5, 16, 0.8); padding: 10px 15px; border: 1px solid #4a4aff; border-radius: 10px; font-size: 14px; color: #ffd700; z-index: 100; }
+        .object-marker { position: absolute; width: 30px; height: 30px; background: rgba(255, 215, 0, 0.3); border: 2px solid #ffd700; border-radius: 50%; cursor: pointer; pointer-events: auto; transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #ffd700; z-index: 10; }
+        .object-marker:hover { background: rgba(255, 215, 0, 0.6); transform: scale(1.2); box-shadow: 0 0 15px #ffd700; }
+        .object-marker.found { background: rgba(100, 255, 100, 0.4); border-color: #64ff64; }
+        #idle-message { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: rgba(0, 5, 16, 0.9); padding: 15px 25px; border: 1px solid #4a4aff; border-radius: 10px; text-align: center; font-size: 14px; color: #c0c0ff; z-index: 100; line-height: 1.6; }
+
+        /* POPUP */
+        #popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .popup-hologram { background: linear-gradient(135deg, rgba(10, 10, 46, 0.95), rgba(0, 5, 16, 0.95)); border: 2px solid #4a4aff; border-radius: 15px; padding: 30px; max-width: 500px; width: 90%; position: relative; box-shadow: 0 0 30px rgba(74, 74, 255, 0.5); animation: hologramAppear 0.5s ease; }
+        @keyframes hologramAppear { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        .popup-hologram h3 { color: #ffd700; font-size: 20px; margin-bottom: 15px; text-align: center; text-transform: uppercase; }
+        .popup-hologram p { color: #c0c0ff; font-size: 15px; line-height: 1.8; text-align: center; white-space: pre-wrap; }
+        #popup-close { position: absolute; top: 10px; right: 15px; background: transparent; border: none; color: #ffd700; font-size: 20px; cursor: pointer; }
+
+        /* ENDING */
+        #ending { background: #000; position: relative; }
+        #ending-canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        #ending-text { position: relative; z-index: 10; max-width: 600px; padding: 40px 20px; text-align: center; }
+        .letter-line { font-size: 16px; color: #c0c0ff; margin: 8px 0; opacity: 0; transform: translateY(10px); transition: all 0.8s ease; line-height: 1.6; }
+        .letter-line.visible { opacity: 1; transform: translateY(0); }
+        .signature { color: #e0e0ff; font-style: italic; }
+        .date { color: #ffd700; margin-top: 15px; font-weight: bold; }
+        .final { color: #fff; font-size: 17px; margin-top: 20px; }
+        
+        @media (max-width: 768px) {
+            .capsule-text, .typewriter, .letter-line { font-size: 14px; }
+            .popup-hologram { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- BAB 0 -->
+    <div id="capsule" class="scene">
+        <div class="star-single"></div>
+        <p class="capsule-text">untuk raysa syahputri.</p>
+        <p class="capsule-text">jika suatu hari nanti kamu sudah sehat dan membaca ini lagi,</p>
+        <p class="capsule-text">semoga kamu tersenyum karena berhasil melewati semuanya.</p>
+    </div>
+
+    <!-- BAB 1 -->
+    <div id="intro" class="scene hidden">
+        <div class="typewriter" id="intro-text"></div>
+        <button id="start-btn" class="hidden">✦ gass ✦</button>
+    </div>
+
+    <!-- BAB 2 -->
+    <div id="warp" class="scene hidden">
+        <canvas id="warp-canvas"></canvas>
+        <p class="warp-text">menghubungkan observatorium...</p>
+    </div>
+
+    <!-- BAB 3 -->
+    <div id="observatory" class="scene hidden">
+        <canvas id="star-canvas"></canvas>
+        <div id="progress">0/9 cahaya ditemukan</div>
+        <div id="objects-container"></div>
+        <div id="popup-overlay" class="hidden">
+            <div class="popup-hologram">
+                <h3 id="popup-title"></h3>
+                <p id="popup-message"></p>
+                <button id="popup-close">✕</button>
+            </div>
+        </div>
+        <div id="idle-message" class="hidden">capek ya?<br>gapapa.<br>kita lihat langit sebentar lagi.</div>
+    </div>
+
+    <!-- ENDING -->
+    <div id="ending" class="scene hidden">
+        <canvas id="ending-canvas"></canvas>
+        <div id="ending-text" class="hidden">
+            <p class="letter-line">jujur,</p>
+            <p class="letter-line">aku baru mengenalmu sebentar.</p>
+            <p class="letter-line">mungkin belum cukup lama untuk mengetahui seluruh ceritamu.</p>
+            <p class="letter-line">tetapi dalam waktu yang singkat itu,</p>
+            <p class="letter-line">aku melihat seseorang yang baik,</p>
+            <p class="letter-line">sabar,</p>
+            <p class="letter-line">penyayang,</p>
+            <p class="letter-line">pengertian,</p>
+            <p class="letter-line">dan selalu berusaha hadir untuk orang lain.</p>
+            <p class="letter-line">&nbsp;</p>
+            <p class="letter-line">mungkin sekarang kamu sedang melalui hari-hari yang berat.</p>
+            <p class="letter-line">hari yang terasa lebih panjang daripada biasanya.</p>
+            <p class="letter-line">tetapi aku berharap kamu tidak pernah lupa</p>
+            <p class="letter-line">bahwa kehadiranmu berarti.</p>
+            <p class="letter-line">&nbsp;</p>
+            <p class="letter-line">jadi sembuhlah pelan-pelan.</p>
+            <p class="letter-line">tidak perlu terburu-buru.</p>
+            <p class="letter-line">karena masih ada banyak orang</p>
+            <p class="letter-line">yang ingin melihat senyummu lagi.</p>
+            <p class="letter-line">&nbsp;</p>
+            <p class="letter-line signature">dibuat oleh seseorang</p>
+            <p class="letter-line signature">yang baru mengenalmu sebentar,</p>
+            <p class="letter-line signature">namun sudah cukup tahu</p>
+            <p class="letter-line signature">bahwa dunia akan sedikit lebih redup</p>
+            <p class="letter-line signature">tanpa kebaikanmu.</p>
+            <p class="letter-line signature date">✦ juni 2026 ✦</p>
+            <p class="letter-line final">untuk raysa syahputri,</p>
+            <p class="letter-line final">jika suatu hari nanti kamu sudah sehat</p>
+            <p class="letter-line final">dan membuka ini lagi,</p>
+            <p class="letter-line final">semoga kamu tersenyum</p>
+            <p class="letter-line final">karena berhasil melewati semuanya.</p>
+            <p class="letter-line final">karena langit yang sama</p>
+            <p class="letter-line final">masih menunggumu pulang.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA PESAN ---
+        const messages = {
+            polaris: { title: "Polaris", msg: "seperti polaris,\n\nkamu mungkin tidak menghilangkan badai,\n\ntetapi kamu membantu orang lain menemukan arah." },
+            sirius: { title: "Sirius", msg: "hal-hal kecil yang kamu lakukan\n\nternyata jauh lebih berarti\n\ndaripada yang kamu kira." },
+            vega: { title: "Vega", msg: "langit tidak terburu-buru.\n\nbintang tidak berlomba.\n\nnamun mereka tetap sampai pada waktunya." },
+            altair: { title: "Altair", msg: "kamu sering memikirkan orang lain,\n\nbahkan ketika dirimu sendiri sedang lelah." },
+            orion: { title: "Orion", msg: "kuat bukan berarti tidak pernah lelah.\n\nkuat berarti tetap bertahan\n\nmeski ingin menyerah." },
+            cassiopeia: { title: "Cassiopeia", msg: "ada hari ketika hidup terasa terbalik.\n\ntetapi itu bukan akhir cerita." },
+            pleiades: { title: "Pleiades", msg: "tidak semua bintang bersinar sendirian.\n\ndan kamu juga tidak harus begitu." },
+            moon: { title: "Bulan", msg: "bulan tidak selalu utuh.\n\ntetapi orang tetap menunggunya muncul.", egg: "dokter nyuruh istirahat.\n\nkamu malah pencet bulan terus 😭" },
+            meteor: { title: "Meteor", msg: "kalau boleh membuat satu permohonan,\n\nsemoga seseorang\n\nsegera diberi kesehatan." }
+        };
+
+        // --- AUDIO MANAGER (Placeholder) ---
+        const audio = {
+            playClick: () => {}, // Bisa diisi new Audio('click.mp3').play() nanti
+            playMeteor: () => {}
+        };
+
+        // --- STATE ---
+        let foundObjects = new Set();
+        let moonClicks = 0;
+        let idleTimer;
+
+        // --- UTILS ---
+        function showScene(id) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function typeWriter(element, text, speed = 50) {
+            let i = 0;
+            element.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    document.getElementById('start-btn').classList.remove('hidden');
+                }
+            }
+            type();
+        }
+
+        // --- BAB 0 -> 1 ---
+        setTimeout(() => {
+            showScene('intro');
+            const introText = "halo, penjelajah.\n\nakhir-akhir ini mungkin hari terasa panjang.\nkamar rumah sakit.\nobat.\npemeriksaan.\n\ndan hari-hari yang terasa berjalan lambat.\n\njadi malam ini,\n\naku ingin mengajakmu ke tempat yang sedikit lebih luas.\n\nsiap menjelajah angkasa bersamaku?";
+            typeWriter(document.getElementById('intro-text'), introText);
+        }, 7000);
+
+        // --- BAB 1 -> 2 ---
+        document.getElementById('start-btn').addEventListener('click', () => {
+            showScene('warp');
+            initWarp();
+            setTimeout(() => {
+                showScene('observatory');
+                initObservatory();
+            }, 4000);
+        });
+
+        // --- WARP EFFECT ---
+        function initWarp() {
+            const canvas = document.getElementById('warp-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            let stars = [];
+            for(let i=0; i<200; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width - canvas.width/2,
+                    y: Math.random() * canvas.height - canvas.height/2,
+                    z: Math.random() * canvas.width
+                });
+            }
+
+            function animate() {
+                ctx.fillStyle = "rgba(0,0,0,0.2)";
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                
+                stars.forEach(star => {
+                    star.z -= 10;
+                    if(star.z <= 0) {
+                        star.x = Math.random() * canvas.width - canvas.width/2;
+                        star.y = Math.random() * canvas.height - canvas.height/2;
+                        star.z = canvas.width;
+                    }
+                    
+                    const x = (star.x / star.z) * canvas.width + canvas.width/2;
+                    const y = (star.y / star.z) * canvas.height + canvas.height/2;
+                    const size = (1 - star.z/canvas.width) * 4;
+                    
+                    ctx.fillStyle = "#fff";
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI*2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // --- OBSERVATORY ---
+        function initObservatory() {
+            const canvas = document.getElementById('star-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            // Background Stars
+            const bgStars = [];
+            for(let i=0; i<300; i++) {
+                bgStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2,
+                    blink: Math.random() * 0.05
+                });
+            }
+
+            function drawBg() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                ctx.fillStyle = "#fff";
+                bgStars.forEach(s => {
+                    s.blink += 0.05;
+                    ctx.globalAlpha = 0.5 + Math.sin(s.blink)*0.5;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            // Interactive Objects
+            const objects = [
+                { id: 'polaris', x: 20, y: 20 },
+                { id: 'sirius', x: 80, y: 30 },
+                { id: 'vega', x: 50, y: 15 },
+                { id: 'altair', x: 30, y: 70 },
+                { id: 'orion', x: 70, y: 60 },
+                { id: 'cassiopeia', x: 10, y: 50 },
+                { id: 'pleiades', x: 90, y: 80 },
+                { id: 'moon', x: 50, y: 50 },
+                { id: 'meteor', x: 60, y: 90 }
+            ];
+
+            const container = document.getElementById('objects-container');
+            objects.forEach(obj => {
+                const el = document.createElement('div');
+                el.className = 'object-marker';
+                el.style.left = obj.x + '%';
+                el.style.top = obj.y + '%';
+                el.innerHTML = '✦';
+                el.onclick = () => openPopup(obj.id, el);
+                container.appendChild(el);
+            });
+
+            // Idle Timer
+            resetIdleTimer();
+            document.addEventListener('mousemove', resetIdleTimer);
+            document.addEventListener('touchstart', resetIdleTimer);
+
+            function animateObs() {
+                drawBg();
+                requestAnimationFrame(animateObs);
+            }
+            animateObs();
+        }
+
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            document.getElementById('idle-message').classList.add('hidden');
+            idleTimer = setTimeout(() => {
+                document.getElementById('idle-message').classList.remove('hidden');
+            }, 30000);
+        }
+
+        // --- POPUP SYSTEM ---
+        function openPopup(id, element) {
+            audio.playClick();
+            const data = messages[id];
+            let msg = data.msg;
+            
+            if (id === 'moon') {
+                moonClicks++;
+                if (moonClicks >= 7) msg = data.egg;
+            }
+
+            document.getElementById('popup-title').innerText = data.title;
+            document.getElementById('popup-message').innerText = msg;
+            document.getElementById('popup-overlay').classList.remove('hidden');
+
+            if (!foundObjects.has(id)) {
+                foundObjects.add(id);
+                element.classList.add('found');
+                updateProgress();
+            }
+        }
+
+        document.getElementById('popup-close').onclick = () => {
+            document.getElementById('popup-overlay').classList.add('hidden');
+            checkEnding();
+        };
+
+        function updateProgress() {
+            document.getElementById('progress').innerText = `${foundObjects.size}/9 cahaya ditemukan`;
+        }
+
+        function checkEnding() {
+            if (foundObjects.size === 9) {
+                setTimeout(startEnding, 2000);
+            }
+        }
+
+        // --- ENDING SEQUENCE ---
+        function startEnding() {
+            showScene('ending');
+            const canvas = document.getElementById('ending-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            // Forming "RAYSA" with particles
+            let particles = [];
+            const text = "RAYSA";
+            // Simplified particle logic for demo
+            for(let i=0; i<200; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    tx: canvas.width/2 + (Math.random()-0.5)*300,
+                    ty: canvas.height/2 + (Math.random()-0.5)*100,
+                    speed: 0.02
+                });
+            }
+
+            let frame = 0;
+            function animateEnd() {
+                ctx.fillStyle = "rgba(0,0,0,0.1)";
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                
+                ctx.fillStyle = "#ffd700";
+                ctx.font = "bold 60px Courier New";
+                ctx.textAlign = "center";
+                ctx.fillText("✨ RAYSA ✨", canvas.width/2, canvas.height/2);
+
+                particles.forEach(p => {
+                    p.x += (p.tx - p.x) * p.speed;
+                    p.y += (p.ty - p.y) * p.speed;
+                    ctx.fillStyle = "#fff";
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2, 0, Math.PI*2);
+                    ctx.fill();
+                });
+                
+                frame++;
+                if(frame < 300) requestAnimationFrame(animateEnd);
+                else showLetter();
+            }
+            animateEnd();
+        }
+
+        function showLetter() {
+            const lines = document.querySelectorAll('.letter-line');
+            lines.forEach((line, i) => {
+                setTimeout(() => {
+                    line.classList.add('visible');
+                }, i * 800);
+            });
+        }
+    </script>
+</body>
+</html>
